@@ -28,13 +28,13 @@ SECRETS = ROOT / ".home" / "alexawol-secrets.json"
 PACKAGE = ROOT / "build" / "package"
 
 DEFAULTS = {
-    "region": "us-west-2",  # en-AU skills are served from the FE region
+    "region": "us-east-1",  # setup_skill.py sets this from your locale
     "stack": "AlexaWOL",
     "SkillId": "",
     "AlexaClientId": "pending",
     "AlexaClientSecret": "pending",
     "OAuthClientId": "alexa",
-    "EventGateway": "https://api.fe.amazonalexa.com/v3/events",
+    "EventGateway": "https://api.amazonalexa.com/v3/events",
 }
 
 

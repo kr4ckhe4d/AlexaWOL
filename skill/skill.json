@@ -3,7 +3,7 @@
     "manifestVersion": "1.0",
     "publishingInformation": {
       "locales": {
-        "en-AU": {
+        "en-US": {
           "name": "AlexaWOL",
           "summary": "Wake your PCs with Wake-on-LAN.",
           "description": "Wake your PCs with Alexa using Wake-on-LAN. Free.",
@@ -12,7 +12,7 @@
         }
       },
       "isAvailableWorldwide": false,
-      "distributionCountries": ["AU"],
+      "distributionCountries": ["US"],
       "category": "SMART_HOME",
       "testingInstructions": "Personal use only."
     },
@@ -22,7 +22,7 @@
       "isChildDirected": false,
       "isExportCompliant": true,
       "containsAds": false,
-      "locales": {"en-AU": {}}
+      "locales": {"en-US": {}}
     },
     "permissions": [{"name": "alexa::async_event:write"}],
     "apis": {

@@ -1,6 +1,6 @@
 # AlexaWOL — wake your PC with Alexa, for $0
 
-A free, own version of RemoteRelay's Alexa wake: no account, no
+A free, self-hosted Alexa Wake-on-LAN skill: no third-party account, no
 subscription, no desktop agent on the PC. The Echo on your LAN does
 the Wake-on-LAN broadcast; a tiny AWS Lambda just tells Alexa which
 MAC address to use.

@@ -43,9 +43,9 @@ MANUFACTURER = "AlexaWOL"
 DEVICES = load_devices()
 
 LWA_TOKEN_URL = "https://api.amazon.com/auth/o2/token"
-# FE gateway for en-AU / ja-JP; NA: api.amazonalexa.com; EU: api.eu.amazonalexa.com
+# NA gateway; EU: api.eu.amazonalexa.com; FE: api.fe.amazonalexa.com
 EVENT_GATEWAY = os.environ.get("EVENT_GATEWAY",
-                               "https://api.fe.amazonalexa.com/v3/events")
+                               "https://api.amazonalexa.com/v3/events")
 TOKEN_PARAM = os.environ.get("TOKEN_PARAM", "/alexawol/lwa-refresh-token")
 ALLOWED_REDIRECT_HOSTS = {"layla.amazon.com", "pitangui.amazon.com",
                           "alexa.amazon.co.jp"}

@@ -173,8 +173,6 @@ def main() -> None:
 
     cfg = deploy.load_secrets()
     locale = args.locale or cfg.get("locale")
-    if not locale and cfg["SkillId"]:
-        locale = "en-AU"  # set up before this script existed
     if not locale:
         ap.error("--locale is required on the first run")
     region, gateway, _ = LOCALES[locale]

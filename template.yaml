@@ -3,7 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 Description: AlexaWOL — Alexa Smart Home Wake-on-LAN (Lambda + Function URL)
 
 # Deploy with scripts/deploy.py (fills these from a local secrets file).
-# For en-AU / ja-JP skills deploy to us-west-2; NA us-east-1; EU eu-west-1.
+# The region must match the skill locale: NA us-east-1; EU eu-west-1; FE us-west-2.
 Parameters:
   SkillId:
     Type: String
@@ -32,7 +32,7 @@ Parameters:
     NoEcho: true
   EventGateway:
     Type: String
-    Default: https://api.fe.amazonalexa.com/v3/events
+    Default: https://api.amazonalexa.com/v3/events
 
 Conditions:
   HasSkillId: !Not [!Equals [!Ref SkillId, '']]
