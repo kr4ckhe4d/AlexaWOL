@@ -158,5 +158,15 @@ aws ssm delete-parameter --name /alexawol/lwa-refresh-token --region <your regio
 rm .home/alexawol-secrets.json
 ```
 
-SAM also keeps uploaded code in an `aws-sam-cli-managed-default` S3
-bucket; empty it in the S3 console if nothing else of yours uses it.
+Two things are left behind:
+
+- **Logs.** Find the log group, then delete it:
+
+  ```bash
+  aws logs describe-log-groups --log-group-name-prefix /aws/lambda/AlexaWOL- --region <your region>
+  aws logs delete-log-group --log-group-name <name from above> --region <your region>
+  ```
+
+- **Old uploaded code.** SAM's `aws-sam-cli-managed-default` S3 bucket is
+  versioned, so deleted files remain as old versions. If nothing else of
+  yours uses it, empty it in the S3 console ("Empty" removes all versions).
