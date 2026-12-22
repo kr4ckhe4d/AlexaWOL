@@ -1,0 +1,91 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: AlexaWOL — Alexa Smart Home Wake-on-LAN (Lambda + Function URL)
+
+# Deploy with scripts/deploy.py (fills these from a local secrets file).
+# For en-AU / ja-JP skills deploy to us-west-2; NA us-east-1; EU eu-west-1.
+Parameters:
+  SkillId:
+    Type: String
+    Default: ''
+    Description: amzn1.ask.skill.… — only this skill may invoke the function (empty = any skill, needed once to create the skill)
+  DevicesJson:
+    Type: String
+    Description: '[{"friendlyName":"PC","mac":"AA:BB:CC:DD:EE:FF"}]'
+  AlexaClientId:
+    Type: String
+    Description: Skill messaging client id (ask smapi get-skill-credentials)
+  AlexaClientSecret:
+    Type: String
+    NoEcho: true
+  OAuthClientId:
+    Type: String
+    Default: alexa
+  OAuthClientSecret:
+    Type: String
+    NoEcho: true
+  OAuthSecret:
+    Type: String
+    NoEcho: true
+  LinkPin:
+    Type: String
+    NoEcho: true
+  EventGateway:
+    Type: String
+    Default: https://api.fe.amazonalexa.com/v3/events
+
+Conditions:
+  HasSkillId: !Not [!Equals [!Ref SkillId, '']]
+
+Resources:
+  WolFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: python3.14
+      Timeout: 10
+      MemorySize: 128
+      CodeUri: build/package/  # staged by scripts/deploy.py
+      Handler: lambda/handler.handler
+      FunctionUrlConfig:
+        AuthType: NONE
+      Environment:
+        Variables:
+          DEVICES_JSON: !Ref DevicesJson
+          ALEXA_CLIENT_ID: !Ref AlexaClientId
+          ALEXA_CLIENT_SECRET: !Ref AlexaClientSecret
+          OAUTH_CLIENT_ID: !Ref OAuthClientId
+          OAUTH_CLIENT_SECRET: !Ref OAuthClientSecret
+          OAUTH_SECRET: !Ref OAuthSecret
+          LINK_PIN: !Ref LinkPin
+          EVENT_GATEWAY: !Ref EventGateway
+          TOKEN_PARAM: /alexawol/lwa-refresh-token
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter, ssm:PutParameter]
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/alexawol/*
+
+  AlexaSmartHomeTrigger:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt WolFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: alexa-connectedhome.amazon.com
+      EventSourceToken: !If [HasSkillId, !Ref SkillId, !Ref AWS::NoValue]
+
+  # Newer accounts need InvokeFunction alongside InvokeFunctionUrl for public URLs.
+  FunctionUrlInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt WolFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  FunctionArn:
+    Value: !GetAtt WolFunction.Arn
+    Description: Smart Home endpoint for the skill manifest
+  LinkUrl:
+    Value: !GetAtt WolFunctionUrl.FunctionUrl
+    Description: Base URL for account linking (/authorize, /token)

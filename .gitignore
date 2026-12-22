@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.sam/
+aws-sam-config.toml
+.DS_Store
+.aws-sam/
+.home/
+.tools/
+build/
+HANDOVER.md
+.env
+samconfig.toml
+# your real devices (see devices.example.json)
+alexawol/devices.json

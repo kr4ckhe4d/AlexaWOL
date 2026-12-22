@@ -1,0 +1,10 @@
+.git/
+tests/
+scripts/
+gateway/
+skill/
+README.md
+template.yaml
+.samignore
+__pycache__/
+*.pyc

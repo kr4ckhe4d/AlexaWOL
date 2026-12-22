@@ -1,0 +1,37 @@
+{
+  "manifest": {
+    "manifestVersion": "1.0",
+    "publishingInformation": {
+      "locales": {
+        "en-AU": {
+          "name": "AlexaWOL",
+          "summary": "Wake your PCs with Wake-on-LAN.",
+          "description": "Wake your PCs with Alexa using Wake-on-LAN. Free.",
+          "examplePhrases": ["Alexa, turn on My PC"],
+          "keywords": ["wake on lan", "pc"]
+        }
+      },
+      "isAvailableWorldwide": false,
+      "distributionCountries": ["AU"],
+      "category": "SMART_HOME",
+      "testingInstructions": "Personal use only."
+    },
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": false,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {"en-AU": {}}
+    },
+    "permissions": [{"name": "alexa::async_event:write"}],
+    "apis": {
+      "smartHome": {
+        "protocolVersion": "3",
+        "endpoint": {
+          "uri": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:<FUNCTION_NAME>"
+        }
+      }
+    }
+  }
+}
