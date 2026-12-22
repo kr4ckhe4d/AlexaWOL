@@ -15,69 +15,21 @@ You: "Alexa, turn on My PC"
   → Alexa tells your Echo → Echo broadcasts magic packet → PC wakes
 ```
 
-## You need
+## Set it up
 
-- An AWS account, the AWS SAM CLI and Python 3
-- An Amazon developer account and the ASK CLI
-- An Echo on the same LAN as the PC
-
-## 1. Prove WOL works first (no Alexa yet)
-
-1. PC plugged in, **wired Ethernet**. Enable Wake-on-LAN in BIOS/UEFI
-   and "Wake on Magic Packet" in Device Manager → Ethernet adapter.
-2. Find the Ethernet MAC (not Wi-Fi/virtual):
-
-   ```bash
-   python3 scripts/find_mac.py   # Windows: ipconfig /all
-   ```
-3. Put the PC to sleep, then from another machine on the LAN:
-
-   ```bash
-   python3 scripts/test_wol.py --mac AA:BB:CC:DD:EE:FF --broadcast 192.168.1.255
-   ```
-
-   Sleep working ≠ shutdown working — test both. If this fails,
-   stop here: check BIOS/adapter power. No skill fixes hardware.
-
-## 2. Deploy the Lambda
-
-Smart Home Lambdas must live in the region matching the skill locale:
-**en-AU / ja-JP → us-west-2**, NA → us-east-1, EU/IN → eu-west-1
-(ap-southeast-2 etc. are not supported by Alexa).
-
-List your PCs first (the file is gitignored):
+**[docs/SETUP.md](docs/SETUP.md)** walks through everything from a fresh
+clone. In short, once the AWS and Amazon tools are signed in:
 
 ```bash
-cp alexawol/devices.example.json alexawol/devices.json
+git clone https://github.com/kr4ckhe4d/AlexaWOL.git && cd AlexaWOL
+cp alexawol/devices.example.json alexawol/devices.json   # add your PC
+python3 scripts/setup_skill.py --locale en-US            # your Alexa language
 ```
 
-Devices come from that file; secrets (skill id, skill
-messaging credentials, OAuth secrets, linking PIN) from
-`.home/alexawol-secrets.json` (gitignored, generated on first run).
+Then enable the skill in the Alexa app with the PIN the script prints.
 
-```bash
-python3 scripts/deploy.py              # stages lambda/ + alexawol/, sam deploy
-python3 scripts/deploy.py --print-pin  # PIN for account linking
-```
-
-## 3. Create the skill (SMAPI / ASK CLI)
-
-Fill in the Lambda ARN placeholder in `skill/skill.json`, and change
-the `en-AU` locale and `AU` country if yours differ (and `region` /
-`EventGateway` in the secrets file to match).
-
-1. Alexa only accepts a manifest whose Lambda already has an
-   "Alexa Smart Home" trigger for *that* skill id, and a failed create
-   can't be updated. So: add a temporary trigger without a skill id,
-   `ask smapi create-skill-for-vendor --manifest file:skill/skill.json`,
-   put the new id in the secrets file, `ask smapi get-skill-credentials`
-   → `AlexaClientId`/`AlexaClientSecret`, redeploy, remove the
-   temporary trigger.
-2. `ask smapi update-account-linking-info` → AUTH_CODE,
-   `<LinkUrl>/authorize`, `<LinkUrl>/token`, HTTP_BASIC.
-3. Alexa app → Skills → Your Skills → Dev → AlexaWOL → Enable →
-   enter the PIN → allow "send Alexa events" → Discover devices →
-   **"Alexa, turn on My PC"**.
+**Using an AI assistant?** Point it at [AGENTS.md](AGENTS.md) and say
+"help me set this up".
 
 ## Optional: local gateway
 
@@ -98,6 +50,7 @@ putting auth in front of it.
 | `alexawol/wol.py` | Magic packet builder/sender (stdlib only) |
 | `alexawol/devices.py` | Device config loading |
 | `lambda/handler.py` | Alexa Smart Home v3 + account-linking OAuth stub |
+| `scripts/setup_skill.py` | First-time setup: deploy, create skill, link |
 | `scripts/deploy.py` | Clean package + `sam deploy` with secrets |
 | `gateway/server.py` | Optional LAN gateway |
 | `scripts/` | MAC finder + local WOL test |
@@ -109,14 +62,7 @@ putting auth in front of it.
 python3 -m unittest discover -s tests -v
 ```
 
-## Troubleshooting
-
-| Symptom | Check |
-|---|---|
-| Alexa says "OK" but PC stays off | Re-run local test; wrong MAC or subnet |
-| Works from sleep, not shutdown | BIOS WOL-from-S5 + adapter power setting |
-| "No devices found" | Endpoint URL / cert hash in skill manifest |
-| Works, then stops | Lambda env `DEVICES_JSON` overwritten on deploy |
+See [troubleshooting](docs/SETUP.md#troubleshooting).
 
 ## License
 
